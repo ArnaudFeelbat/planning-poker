@@ -14,7 +14,8 @@
     "react-dom": "^18",
     "pusher": "^5.2.0",
     "pusher-js": "^8.4.0",
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.0",
+    "@upstash/redis": "^1.28.0"
   },
   "devDependencies": {
     "@types/node": "^20",

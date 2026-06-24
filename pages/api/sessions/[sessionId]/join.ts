@@ -15,7 +15,7 @@ export default async function handler(
 
   if (!name?.trim()) return res.status(400).json({ error: "name is required" });
 
-  const session = getSession(sessionId);
+  const session = await getSession(sessionId);
   if (!session) return res.status(404).json({ error: "Session not found" });
 
   const participantId = uuidv4();
@@ -26,18 +26,18 @@ export default async function handler(
     isHost: false,
   };
 
-  updateSession(sessionId, (s) => ({
+  await updateSession(sessionId, (s) => ({
     ...s,
     participants: { ...s.participants, [participantId]: participant },
   }));
 
+  const updated = await getSession(sessionId);
+
   await getPusher().trigger(channelName(sessionId), "session-update", {
     type: "participant-joined",
     participant,
-    session: getSession(sessionId),
+    session: updated,
   });
 
-  return res
-    .status(200)
-    .json({ myId: participantId, session: getSession(sessionId) });
+  return res.status(200).json({ myId: participantId, session: updated });
 }

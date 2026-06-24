@@ -11,19 +11,21 @@ export default async function handler(
   const { sessionId } = req.query as { sessionId: string };
   const { participantId } = req.body;
 
-  const session = getSession(sessionId);
+  const session = await getSession(sessionId);
   if (!session) return res.status(200).json({ ok: true });
 
-  updateSession(sessionId, (s) => {
+  await updateSession(sessionId, (s) => {
     const participants = { ...s.participants };
     delete participants[participantId];
     return { ...s, participants };
   });
 
+  const updated = await getSession(sessionId);
+
   await getPusher().trigger(channelName(sessionId), "session-update", {
     type: "participant-left",
     participantId,
-    session: getSession(sessionId),
+    session: updated,
   });
 
   return res.status(200).json({ ok: true });
