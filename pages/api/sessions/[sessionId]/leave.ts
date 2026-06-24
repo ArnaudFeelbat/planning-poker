@@ -1,9 +1,12 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import { getSession, updateSession } from '../../../lib/store';
-import { getPusher, channelName } from '../../../lib/pusher-server';
+import { channelName, getPusher } from "@/lib/pusher-server";
+import { getSession, updateSession } from "@/lib/store";
+import type { NextApiRequest, NextApiResponse } from "next";
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') return res.status(405).end();
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+) {
+  if (req.method !== "POST") return res.status(405).end();
 
   const { sessionId } = req.query as { sessionId: string };
   const { participantId } = req.body;
@@ -17,8 +20,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return { ...s, participants };
   });
 
-  await getPusher().trigger(channelName(sessionId), 'session-update', {
-    type: 'participant-left',
+  await getPusher().trigger(channelName(sessionId), "session-update", {
+    type: "participant-left",
     participantId,
     session: getSession(sessionId),
   });
